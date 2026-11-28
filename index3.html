@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vsmart Air">
+  <title>Vsmart 30LA5400 - Dashboard</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px 14px 40px; background: #111111; color: #e1e1e1; display: flex; flex-direction: column; align-items: center; }
+    .container { width: 100%; max-width: 440px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 4px 2px; }
+    .app-title { font-size: 19px; font-weight: 700; color: #ffffff; }
+    .badge { font-size: 12px; padding: 5px 11px; border-radius: 16px; background: #2c2c2c; color: #9e9e9e; font-weight: 600; }
+    .badge.online { background: rgba(76, 175, 80, 0.2); color: #66bb6a; border: 1px solid rgba(76, 175, 80, 0.4); }
+
+    .ha-card { background: #1c1c1c; border: 1px solid #2c2c2c; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .card-header { font-size: 13px; font-weight: 600; color: #9e9e9e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; justify-content: space-between; }
+
+    .power-row { display: flex; justify-content: space-between; align-items: center; }
+    .power-info h2 { margin: 0 0 4px 0; font-size: 18px; color: #ffffff; }
+    .power-info span { font-size: 13px; color: #9e9e9e; }
+    .btn-power { padding: 12px 22px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; background: #333333; color: #ffffff; transition: 0.2s; }
+    .btn-power.on { background: #03a9f4; color: #ffffff; box-shadow: 0 0 15px rgba(3, 169, 244, 0.4); }
+    .btn-power:active { transform: scale(0.95); }
+
+    .dust-hero { text-align: center; padding: 8px 0; }
+    .dust-num { font-size: 52px; font-weight: 800; color: #03a9f4; line-height: 1.1; }
+    .dust-unit { font-size: 13px; color: #9e9e9e; margin-top: 4px; }
+
+    .entity-list { display: flex; flex-direction: column; gap: 12px; }
+    .entity-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #282828; }
+    .entity-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .entity-name { font-size: 15px; color: #d0d0d0; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; }
+    .dot.active { background: #03a9f4; box-shadow: 0 0 8px #03a9f4; }
+    .entity-val { font-size: 15px; font-weight: 700; color: #ffffff; }
+    .entity-val.highlight { color: #4fc3f7; }
+    .footer-time { text-align: center; font-size: 12px; color: #757575; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="app-title">Máy lọc Vsmart 30LA5400</div>
+    <div id="connStatus" class="badge">Đang kết nối...</div>
+  </div>
+
+  <!-- Thẻ điều khiển nguồn PC817 -->
+  <div class="ha-card">
+    <div class="power-row">
+      <div class="power-info">
+        <h2 id="powerText">Đang chờ dữ liệu...</h2>
+        <span>Điều khiển kích nút PC817</span>
+      </div>
+      <button id="btnPower" class="btn-power" onclick="togglePower()">BẬT / TẮT</button>
+    </div>
+  </div>
+
+  <!-- Thẻ chỉ số cảm biến bụi -->
+  <div class="ha-card dust-hero">
+    <div class="card-header"><span>Cảm biến bụi (Raw)</span><span id="airQuality">--</span></div>
+    <div id="valDust" class="dust-num">---</div>
+    <div class="dust-unit">Giá trị thô trực tiếp từ bo công suất</div>
+  </div>
+
+  <!-- Thẻ danh sách thực thể giống Home Assistant -->
+  <div class="ha-card">
+    <div class="card-header"><span>Trạng thái hoạt động thực tế</span></div>
+    <div class="entity-list">
+      <div class="entity-row">
+        <div class="entity-name"><span id="dotPower" class="dot"></span>Nguồn điện máy</div>
+        <div id="entPower" class="entity-val">---</div>
+      </div>
+      <div class="entity-row">
+        <div class="entity-name"><span id="dotMode" class="dot"></span>Chế độ chạy</div>
+        <div id="entMode" class="entity-val highlight">---</div>
+      </div>
+      <div class="entity-row">
+        <div class="entity-name"><span id="dotFan" class="dot"></span>Tốc độ quạt</div>
+        <div id="entFan" class="entity-val">---</div>
+      </div>
+      <div class="entity-row">
+        <div class="entity-name"><span id="dotIon" class="dot"></span>Tạo Ion âm</div>
+        <div id="entIon" class="entity-val">---</div>
+      </div>
+      <div class="entity-row">
+        <div class="entity-name"><span id="dotTimer" class="dot"></span>Hẹn giờ tắt</div>
+        <div id="entTimer" class="entity-val">---</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lastUpdate" class="footer-time">Chưa nhận được gói tin nào</div>
+</div>
+
+<script>
+  const TOPIC_STATE = 'vsmart/30la5400/ngoc_hanoi/state';
+  const TOPIC_SET   = 'vsmart/30la5400/ngoc_hanoi/set';
+  const TOPIC_AVAIL = 'vsmart/30la5400/ngoc_hanoi/status';
+
+  const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+
+  client.on('connect', () => {
+    const badge = document.getElementById('connStatus');
+    badge.innerText = 'Chờ ESP32...';
+    badge.classList.remove('online');
+    client.subscribe([TOPIC_STATE, TOPIC_AVAIL]);
+  });
+
+  client.on('message', (topic, message) => {
+    const raw = message.toString();
+
+    if (topic === TOPIC_AVAIL) {
+      const badge = document.getElementById('connStatus');
+      if (raw === 'online') {
+        badge.innerText = 'ESP32 Trực tuyến';
+        badge.classList.add('online');
+      } else {
+        badge.innerText = 'ESP32 Ngoại tuyến';
+        badge.classList.remove('online');
+      }
+      return;
+    }
+
+    try {
+      const d = JSON.parse(raw);
+      const isOn = (d.power === 'ON');
+
+      // Cập nhật nút nguồn
+      const btn = document.getElementById('btnPower');
+      const pText = document.getElementById('powerText');
+      if (isOn) {
+        pText.innerText = 'Máy đang BẬT';
+        btn.innerText = 'TẮT MÁY';
+        btn.classList.add('on');
+      } else {
+        pText.innerText = 'Máy đang TẮT';
+        btn.innerText = 'BẬT MÁY';
+        btn.classList.remove('on');
+      }
+
+      // Cập nhật bụi
+      document.getElementById('valDust').innerText = d.dust_raw;
+      const aq = document.getElementById('airQuality');
+      if (d.dust_raw < 750) { aq.innerText = 'Tốt'; aq.style.color = '#66bb6a'; }
+      else if (d.dust_raw < 1050) { aq.innerText = 'Trung bình'; aq.style.color = '#ffa726'; }
+      else { aq.innerText = 'Ô nhiễm'; aq.style.color = '#ef5350'; }
+
+      // Cập nhật bảng thông số
+      document.getElementById('entPower').innerText = isOn ? 'Đang bật (ON)' : 'Đã tắt (OFF)';
+      document.getElementById('dotPower').classList.toggle('active', isOn);
+
+      let modeLabel = 'Thủ công';
+      if (!isOn) modeLabel = 'Chờ';
+      else if (d.mode === 'AUTO') modeLabel = 'Tự động (Auto)';
+      else if (d.mode === 'SLEEP') modeLabel = 'Ban đêm (Sleep)';
+      document.getElementById('entMode').innerText = modeLabel;
+      document.getElementById('dotMode').classList.toggle('active', isOn);
+
+      let fanLabel = 'Dừng';
+      if (isOn) {
+        fanLabel = (d.fan === 'SLEEP') ? 'Siêu êm (Sleep)' : ('Mức ' + d.fan);
+      }
+      document.getElementById('entFan').innerText = fanLabel;
+      document.getElementById('dotFan').classList.toggle('active', isOn);
+
+      const ionOn = (d.ion === 'ON');
+      document.getElementById('entIon').innerText = ionOn ? 'Đang bật' : 'Tắt';
+      document.getElementById('dotIon').classList.toggle('active', isOn && ionOn);
+
+      document.getElementById('entTimer').innerText = (d.timer_min > 0) ? (d.timer_min + ' phút') : 'Không hẹn giờ';
+      document.getElementById('dotTimer').classList.toggle('active', d.timer_min > 0);
+
+      const now = new Date();
+      document.getElementById('lastUpdate').innerText = 'Cập nhật lúc: ' + now.toLocaleTimeString('vi-VN');
+    } catch (e) {}
+  });
+
+  function togglePower() {
+    client.publish(TOPIC_SET, 'POWER_TOGGLE');
+  }
+</script>
+</body>
+</html>
