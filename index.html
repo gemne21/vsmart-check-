@@ -9,82 +9,264 @@
   <title>Vsmart 30LA5400</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px 14px 40px; background: #111827; color: #f9fafb; display: flex; flex-direction: column; align-items: center; }
-    .container { width: 100%; max-width: 440px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .app-title { font-size: 19px; font-weight: 700; }
-    .badge { font-size: 12px; padding: 5px 11px; border-radius: 16px; background: #374151; color: #9ca3af; font-weight: 600; }
-    .badge.online { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: #0b0f19;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container { width: 100%; max-width: 420px; }
 
-    .card { background: #1f2937; border: 1px solid #374151; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .card-header { font-size: 12px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; justify-content: space-between; }
+    /* Thanh tiêu đề trên cùng */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+    .title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .conn-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #151c2c;
+      color: #64748b;
+      border: 1px solid #1e293b;
+      transition: all 0.3s ease;
+    }
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: #475569; }
+    .conn-pill.online { background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+    .conn-pill.online .conn-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
 
-    .power-row { display: flex; justify-content: space-between; align-items: center; }
-    .power-info h2 { margin: 0 0 4px 0; font-size: 18px; }
-    .power-info span { font-size: 13px; color: #9ca3af; }
-    .btn-power { padding: 12px 22px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; background: #374151; color: #ffffff; transition: 0.2s; }
-    .btn-power.on { background: #0284c7; box-shadow: 0 0 15px rgba(2, 132, 199, 0.5); }
-    .btn-power:active { transform: scale(0.95); }
+    /* Ô báo chỉ số lớn trên cùng */
+    .hero-box {
+      background: linear-gradient(145deg, #131b2e 0%, #0f1626 100%);
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 24px 20px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .hero-label { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
+    .aq-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    .dust-value {
+      font-size: 62px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.05;
+      margin: 8px 0;
+      color: #38bdf8;
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+    }
+    .dust-sub { font-size: 12px; color: #64748b; }
 
-    .dust-hero { text-align: center; padding: 6px 0; }
-    .dust-num { font-size: 52px; font-weight: 800; color: #38bdf8; line-height: 1.1; }
-    .dust-unit { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+    /* Lưới các hộp trạng thái (2 cột) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .tile {
+      background: #111622;
+      border: 1px solid #1a2234;
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 108px;
+      opacity: 0.55;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .tile-icon { font-size: 20px; filter: grayscale(100%); transition: 0.3s; }
+    .tile-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #334155;
+      transition: 0.3s;
+    }
+    .tile-title { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+    .tile-val { font-size: 17px; font-weight: 700; color: #94a3b8; }
 
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #374151; }
-    .row:last-child { border-bottom: none; padding-bottom: 0; }
-    .k { font-size: 15px; color: #d1d5db; }
-    .v { font-size: 15px; font-weight: 700; color: #38bdf8; }
-    .footer-time { text-align: center; font-size: 12px; color: #6b7280; margin-top: 8px; }
+    /* Hiệu ứng HỘP SÁNG LÊN khi bật */
+    .tile.active {
+      opacity: 1;
+      background: linear-gradient(145deg, #172542 0%, #121c33 100%);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .tile.active .tile-icon { filter: grayscale(0%); }
+    .tile.active .tile-indicator { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+    .tile.active .tile-title { color: #93c5fd; }
+    .tile.active .tile-val { color: #ffffff; }
+
+    /* Màu sáng riêng cho hộp Nguồn (Xanh ngọc) */
+    .tile.active.power-on {
+      background: linear-gradient(145deg, #0d2e28 0%, #0b221e 100%);
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .tile.active.power-on .tile-indicator { background: #34d399; box-shadow: 0 0 10px #34d399; }
+    .tile.active.power-on .tile-title { color: #6ee7b7; }
+
+    /* Màu sáng riêng cho hộp Ion âm (Tím xanh) */
+    .tile.active.ion-on {
+      background: linear-gradient(145deg, #241b42 0%, #191330 100%);
+      border-color: rgba(167, 139, 250, 0.45);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .tile.active.ion-on .tile-indicator { background: #a78bfa; box-shadow: 0 0 10px #a78bfa; }
+    .tile.active.ion-on .tile-title { color: #c4b5fd; }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+      margin-top: 18px;
+    }
   </style>
 </head>
 <body>
 <div class="container">
-  <div class="topbar">
-    <div class="app-title">Vsmart 30LA5400</div>
-    <div id="connStatus" class="badge">Đang kết nối...</div>
-  </div>
-
-  <div class="card">
-    <div class="power-row">
-      <div class="power-info">
-        <h2 id="powerText">Đang chờ dữ liệu...</h2>
-        <span>Bấm nút Nguồn qua PC817</span>
-      </div>
-      <button id="btnPower" class="btn-power" onclick="togglePower()">BẬT / TẮT</button>
+  <div class="header">
+    <div class="title">Vsmart 30LA5400</div>
+    <div id="connPill" class="conn-pill">
+      <span class="conn-dot"></span>
+      <span id="connText">Đang kết nối...</span>
     </div>
   </div>
 
-  <div class="card dust-hero">
-    <div class="card-header"><span>Bụi (Raw)</span><span id="airQuality">--</span></div>
-    <div id="dust" class="dust-num">---</div>
-    <div class="dust-unit">Cập nhật trực tiếp từ gói 28B</div>
+  <!-- 1 Ô LỚN TRÊN CÙNG BÁO CHỈ SỐ -->
+  <div class="hero-box">
+    <div class="hero-top">
+      <span class="hero-label">Cảm biến bụi (Raw)</span>
+      <span id="aqBadge" class="aq-badge">Chờ dữ liệu</span>
+    </div>
+    <div id="dustVal" class="dust-value">---</div>
+    <div class="dust-sub">Chỉ số đo trực tiếp từ bo công suất</div>
   </div>
 
-  <div class="card">
-    <div class="card-header"><span>Thông số hoạt động</span></div>
-    <div class="row"><span class="k">Nguồn</span><span class="v" id="power">--</span></div>
-    <div class="row"><span class="k">Chế độ</span><span class="v" id="mode">--</span></div>
-    <div class="row"><span class="k">Quạt</span><span class="v" id="fan">--</span></div>
-    <div class="row"><span class="k">Ion âm</span><span class="v" id="ion">--</span></div>
-    <div class="row"><span class="k">Hẹn giờ</span><span class="v" id="timer">--</span></div>
-    <div class="row"><span class="k">Seq28 / B14</span><span class="v" id="meta">--</span></div>
+  <!-- LƯỚI CÁC HỘP TRẠNG THÁI (SÁNG KHI BẬT / TỐI KHI TẮT) -->
+  <div class="grid">
+    <!-- Hộp 1: Nguồn -->
+    <div id="boxPower" class="tile power-on">
+      <div class="tile-header">
+        <span class="tile-icon">⚡</span>
+        <span class="tile-indicator"></span>
+      </div>
+      <div>
+        <div class="tile-title">Nguồn điện</div>
+        <div id="valPower" class="tile-val">Tắt</div>
+      </div>
+    </div>
+
+    <!-- Hộp 2: Tốc độ quạt -->
+    <div id="boxFan" class="tile">
+      <div class="tile-header">
+        <span class="tile-icon">🌀</span>
+        <span class="tile-indicator"></span>
+      </div>
+      <div>
+        <div class="tile-title">Tốc độ quạt</div>
+        <div id="valFan" class="tile-val">Dừng</div>
+      </div>
+    </div>
+
+    <!-- Hộp 3: Chế độ -->
+    <div id="boxMode" class="tile">
+      <div class="tile-header">
+        <span class="tile-icon">🎛️</span>
+        <span class="tile-indicator"></span>
+      </div>
+      <div>
+        <div class="tile-title">Chế độ chạy</div>
+        <div id="valMode" class="tile-val">---</div>
+      </div>
+    </div>
+
+    <!-- Hộp 4: Ion âm -->
+    <div id="boxIon" class="tile ion-on">
+      <div class="tile-header">
+        <span class="tile-icon">✨</span>
+        <span class="tile-indicator"></span>
+      </div>
+      <div>
+        <div class="tile-title">Tạo Ion âm</div>
+        <div id="valIon" class="tile-val">Tắt</div>
+      </div>
+    </div>
+
+    <!-- Hộp 5: Hẹn giờ -->
+    <div id="boxTimer" class="tile">
+      <div class="tile-header">
+        <span class="tile-icon">⏱️</span>
+        <span class="tile-indicator"></span>
+      </div>
+      <div>
+        <div class="tile-title">Hẹn giờ tắt</div>
+        <div id="valTimer" class="tile-val">Không</div>
+      </div>
+    </div>
+
+    <!-- Hộp 6: Tín hiệu UART -->
+    <div id="boxMeta" class="tile">
+      <div class="tile-header">
+        <span class="tile-icon">📡</span>
+        <span class="tile-indicator"></span>
+      </div>
+      <div>
+        <div class="tile-title">Nhịp gói 28B</div>
+        <div id="valMeta" class="tile-val">---</div>
+      </div>
+    </div>
   </div>
 
-  <div id="lastUpdate" class="footer-time">Chưa nhận được gói tin nào</div>
+  <div id="footerTime" class="footer">Chưa nhận được dữ liệu</div>
 </div>
 
 <script>
   const TOPIC_STATE = 'vsmart/30la5400/ngoc_hn/state';
-  const TOPIC_SET   = 'vsmart/30la5400/ngoc_hn/set';
   const TOPIC_AVAIL = 'vsmart/30la5400/ngoc_hn/status';
 
   const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
 
   client.on('connect', () => {
-    const badge = document.getElementById('connStatus');
-    badge.innerText = 'Chờ ESP32...';
-    badge.classList.remove('online');
+    const pill = document.getElementById('connPill');
+    const txt  = document.getElementById('connText');
+    txt.innerText = 'Chờ ESP32...';
+    pill.classList.remove('online');
     client.subscribe([TOPIC_STATE, TOPIC_AVAIL]);
   });
 
@@ -92,13 +274,14 @@
     const raw = message.toString();
 
     if (topic === TOPIC_AVAIL) {
-      const badge = document.getElementById('connStatus');
+      const pill = document.getElementById('connPill');
+      const txt  = document.getElementById('connText');
       if (raw === 'online') {
-        badge.innerText = 'ESP32 Trực tuyến';
-        badge.classList.add('online');
+        txt.innerText = 'ESP32 Trực tuyến';
+        pill.classList.add('online');
       } else {
-        badge.innerText = 'ESP32 Ngoại tuyến';
-        badge.classList.remove('online');
+        txt.innerText = 'ESP32 Ngoại tuyến';
+        pill.classList.remove('online');
       }
       return;
     }
@@ -107,45 +290,71 @@
       const d = JSON.parse(raw);
       const isOn = (d.power === 'ON');
 
-      const btn = document.getElementById('btnPower');
-      const pText = document.getElementById('powerText');
-      if (isOn) {
-        pText.innerText = 'Máy đang BẬT';
-        btn.innerText = 'TẮT MÁY';
-        btn.classList.add('on');
+      // 1. Cập nhật ô lớn chỉ số bụi
+      document.getElementById('dustVal').innerText = d.dust_raw;
+      const aq = document.getElementById('aqBadge');
+      const dustEl = document.getElementById('dustVal');
+      if (d.dust_raw < 750) {
+        aq.innerText = 'Không khí Tốt';
+        aq.style.background = 'rgba(16, 185, 129, 0.15)';
+        aq.style.color = '#34d399';
+        dustEl.style.color = '#38bdf8';
+      } else if (d.dust_raw < 1050) {
+        aq.innerText = 'Trung bình';
+        aq.style.background = 'rgba(245, 158, 11, 0.15)';
+        aq.style.color = '#fbbf24';
+        dustEl.style.color = '#fbbf24';
       } else {
-        pText.innerText = 'Máy đang TẮT';
-        btn.innerText = 'BẬT MÁY';
-        btn.classList.remove('on');
+        aq.innerText = 'Ô nhiễm cao';
+        aq.style.background = 'rgba(239, 68, 68, 0.15)';
+        aq.style.color = '#f87171';
+        dustEl.style.color = '#f87171';
       }
 
-      document.getElementById('dust').innerText = d.dust_raw;
-      const aq = document.getElementById('airQuality');
-      if (d.dust_raw < 750) { aq.innerText = 'Tốt'; aq.style.color = '#34d399'; }
-      else if (d.dust_raw < 1050) { aq.innerText = 'Trung bình'; aq.style.color = '#fbbf24'; }
-      else { aq.innerText = 'Ô nhiễm'; aq.style.color = '#f87171'; }
+      // 2. Hộp Nguồn
+      const boxPower = document.getElementById('boxPower');
+      boxPower.classList.toggle('active', isOn);
+      document.getElementById('valPower').innerText = isOn ? 'Đang bật' : 'Đã tắt';
 
-      document.getElementById('power').innerText = isOn ? 'BẬT' : 'TẮT';
+      // 3. Hộp Quạt (chỉ sáng khi máy đang bật)
+      const boxFan = document.getElementById('boxFan');
+      boxFan.classList.toggle('active', isOn);
+      if (!isOn) {
+        document.getElementById('valFan').innerText = 'Dừng';
+      } else {
+        document.getElementById('valFan').innerText = (d.mode === 'NGU') ? 'Siêu êm' : d.fan;
+      }
 
-      let modeLabel = d.mode;
-      if (d.mode === 'NGU') modeLabel = 'Ngủ (Sleep)';
-      else if (d.mode === 'THUONG') modeLabel = 'Thủ công';
-      else if (d.mode === 'AUTO') modeLabel = 'Tự động (Auto)';
-      document.getElementById('mode').innerText = modeLabel;
+      // 4. Hộp Chế độ (chỉ sáng khi máy đang bật)
+      const boxMode = document.getElementById('boxMode');
+      boxMode.classList.toggle('active', isOn);
+      let modeText = 'Chờ';
+      if (isOn) {
+        if (d.mode === 'NGU') modeText = 'Ban đêm';
+        else if (d.mode === 'THUONG') modeText = 'Thủ công';
+        else if (d.mode === 'AUTO') modeText = 'Tự động';
+        else modeText = d.mode;
+      }
+      document.getElementById('valMode').innerText = modeText;
 
-      document.getElementById('fan').innerText = d.fan;
-      document.getElementById('ion').innerText = (d.ion === 'ON') ? 'BẬT' : 'TẮT';
-      document.getElementById('timer').innerText = (d.timer_min > 0) ? (d.timer_min + ' phút') : 'TẮT';
-      document.getElementById('meta').innerText = '0x' + d.seq_hex + ' / 0x' + d.b14_hex;
+      // 5. Hộp Ion âm (sáng khi Ion bật)
+      const ionActive = isOn && (d.ion === 'ON');
+      document.getElementById('boxIon').classList.toggle('active', ionActive);
+      document.getElementById('valIon').innerText = (d.ion === 'ON') ? 'Đang bật' : 'Tắt';
+
+      // 6. Hộp Hẹn giờ (sáng khi có hẹn giờ > 0)
+      const timerActive = (d.timer_min > 0);
+      document.getElementById('boxTimer').classList.toggle('active', timerActive);
+      document.getElementById('valTimer').innerText = timerActive ? (d.timer_min + ' phút') : 'Không';
+
+      // 7. Hộp Nhịp gói tin (sáng khi nhận dữ liệu)
+      document.getElementById('boxMeta').classList.add('active');
+      document.getElementById('valMeta').innerText = '0x' + d.seq_hex;
 
       const now = new Date();
-      document.getElementById('lastUpdate').innerText = 'Cập nhật lúc: ' + now.toLocaleTimeString('vi-VN');
+      document.getElementById('footerTime').innerText = 'Cập nhật lúc ' + now.toLocaleTimeString('vi-VN');
     } catch (e) {}
   });
-
-  function togglePower() {
-    client.publish(TOPIC_SET, 'POWER_TOGGLE');
-  }
 </script>
 </body>
 </html>
