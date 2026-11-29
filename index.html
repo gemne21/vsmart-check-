@@ -107,7 +107,6 @@
 
     .wifi-bar { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #111622; border: 1px solid #1e293b; border-radius: 16px; font-size: 13px; color: #94a3b8; }
     .btn-wifi { background: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .hex-box { margin-top: 10px; padding: 10px 12px; background: #0d1320; border: 1px solid #1e293b; border-radius: 12px; font-family: monospace; font-size: 11px; color: #64748b; word-break: break-all; line-height: 1.45; user-select: all; }
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
     .modal { width: 100%; max-width: 380px; background: #131b2e; border: 1px solid #283548; border-radius: 22px; padding: 20px; }
@@ -209,8 +208,6 @@
     <span>Wi-Fi: <strong id="curWifi" style="color:#e2e8f0;">---</strong></span>
     <button class="btn-wifi" onclick="openWifiModal()">Tìm & Đổi Wi-Fi</button>
   </div>
-
-  <div id="hexDebug" class="hex-box">HEX 28B: đang chờ...</div>
 </div>
 
 <div id="wifiModal" class="modal-bg">
@@ -361,7 +358,6 @@
       document.getElementById('valTimer').innerText = timerActive ? (d.timer_min + ' phút') : 'Không';
 
       if (d.wifi) document.getElementById('curWifi').innerText = d.wifi;
-      if (d.raw_hex) document.getElementById('hexDebug').innerText = 'HEX 28B: ' + d.raw_hex;
 
       const now = new Date();
       const ipNote = d.ip ? (' • IP: ' + d.ip) : '';
@@ -425,7 +421,7 @@
     lockTimer = setTimeout(() => {
       boxLock.classList.remove('sending');
       renderLockTile();
-    }, 4000);
+    }, 3600);
   }
 
   function openWifiModal() {
