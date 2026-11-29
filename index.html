@@ -21,7 +21,6 @@
     }
     .container { width: 100%; max-width: 420px; }
 
-    /* Thanh tiêu đề trên cùng */
     .header {
       display: flex;
       justify-content: space-between;
@@ -47,7 +46,6 @@
     .conn-pill.online { background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
     .conn-pill.online .conn-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
 
-    /* Ô báo chỉ số lớn trên cùng */
     .hero-box {
       background: linear-gradient(145deg, #131b2e 0%, #0f1626 100%);
       border: 1px solid #1e293b;
@@ -56,41 +54,14 @@
       margin-bottom: 14px;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      position: relative;
-      overflow: hidden;
     }
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .hero-label { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
-    .aq-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 12px;
-      background: #1e293b;
-      color: #94a3b8;
-    }
-    .dust-value {
-      font-size: 62px;
-      font-weight: 800;
-      letter-spacing: -2px;
-      line-height: 1.05;
-      margin: 8px 0;
-      color: #38bdf8;
-      text-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
-    }
+    .aq-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 12px; background: #1e293b; color: #94a3b8; }
+    .dust-value { font-size: 62px; font-weight: 800; letter-spacing: -2px; line-height: 1.05; margin: 8px 0; color: #38bdf8; text-shadow: 0 0 28px rgba(56, 189, 248, 0.25); }
     .dust-sub { font-size: 12px; color: #64748b; }
 
-    /* Lưới các hộp trạng thái (2 cột) */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .tile {
       background: #111622;
       border: 1px solid #1a2234;
@@ -103,24 +74,12 @@
       opacity: 0.55;
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .tile-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .tile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .tile-icon { font-size: 20px; filter: grayscale(100%); transition: 0.3s; }
-    .tile-indicator {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #334155;
-      transition: 0.3s;
-    }
+    .tile-indicator { width: 8px; height: 8px; border-radius: 50%; background: #334155; transition: 0.3s; }
     .tile-title { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
     .tile-val { font-size: 17px; font-weight: 700; color: #94a3b8; }
 
-    /* Hiệu ứng HỘP SÁNG LÊN khi bật */
     .tile.active {
       opacity: 1;
       background: linear-gradient(145deg, #172542 0%, #121c33 100%);
@@ -132,7 +91,6 @@
     .tile.active .tile-title { color: #93c5fd; }
     .tile.active .tile-val { color: #ffffff; }
 
-    /* Màu sáng riêng cho hộp Nguồn (Xanh ngọc) */
     .tile.active.power-on {
       background: linear-gradient(145deg, #0d2e28 0%, #0b221e 100%);
       border-color: rgba(52, 211, 153, 0.45);
@@ -141,7 +99,6 @@
     .tile.active.power-on .tile-indicator { background: #34d399; box-shadow: 0 0 10px #34d399; }
     .tile.active.power-on .tile-title { color: #6ee7b7; }
 
-    /* Màu sáng riêng cho hộp Ion âm (Tím xanh) */
     .tile.active.ion-on {
       background: linear-gradient(145deg, #241b42 0%, #191330 100%);
       border-color: rgba(167, 139, 250, 0.45);
@@ -150,12 +107,102 @@
     .tile.active.ion-on .tile-indicator { background: #a78bfa; box-shadow: 0 0 10px #a78bfa; }
     .tile.active.ion-on .tile-title { color: #c4b5fd; }
 
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: #475569;
-      margin-top: 18px;
+    .wifi-bar {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #111622;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      font-size: 13px;
+      color: #94a3b8;
     }
+    .btn-wifi {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: #131b2e;
+      border: 1px solid #283548;
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-top h3 { margin: 0; font-size: 17px; color: #f8fafc; }
+    .btn-scan {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wifi-list {
+      max-height: 185px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      background: #0b0f19;
+    }
+    .wifi-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 13px;
+      border-bottom: 1px solid #1e293b;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .wifi-item:last-child { border-bottom: none; }
+    .wifi-item.selected { background: #172542; color: #38bdf8; font-weight: 700; }
+    .sig { font-size: 11px; color: #94a3b8; }
+    .modal input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 11px;
+      border-radius: 12px;
+      border: 1px solid #283548;
+      background: #0b0f19;
+      color: #ffffff;
+      font-size: 14px;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+    .modal-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-cancel { background: #1e293b; color: #94a3b8; }
+    .btn-save { background: #0284c7; color: #ffffff; }
   </style>
 </head>
 <body>
@@ -168,97 +215,77 @@
     </div>
   </div>
 
-  <!-- 1 Ô LỚN TRÊN CÙNG BÁO CHỈ SỐ -->
   <div class="hero-box">
     <div class="hero-top">
       <span class="hero-label">Cảm biến bụi (Raw)</span>
       <span id="aqBadge" class="aq-badge">Chờ dữ liệu</span>
     </div>
     <div id="dustVal" class="dust-value">---</div>
-    <div class="dust-sub">Chỉ số đo trực tiếp từ bo công suất</div>
+    <div id="footerTime" class="dust-sub">Chưa nhận được gói tin nào</div>
   </div>
 
-  <!-- LƯỚI CÁC HỘP TRẠNG THÁI (SÁNG KHI BẬT / TỐI KHI TẮT) -->
   <div class="grid">
-    <!-- Hộp 1: Nguồn -->
     <div id="boxPower" class="tile power-on">
-      <div class="tile-header">
-        <span class="tile-icon">⚡</span>
-        <span class="tile-indicator"></span>
-      </div>
-      <div>
-        <div class="tile-title">Nguồn điện</div>
-        <div id="valPower" class="tile-val">Tắt</div>
-      </div>
+      <div class="tile-header"><span class="tile-icon">⚡</span><span class="tile-indicator"></span></div>
+      <div><div class="tile-title">Nguồn điện</div><div id="valPower" class="tile-val">Tắt</div></div>
     </div>
 
-    <!-- Hộp 2: Tốc độ quạt -->
     <div id="boxFan" class="tile">
-      <div class="tile-header">
-        <span class="tile-icon">🌀</span>
-        <span class="tile-indicator"></span>
-      </div>
-      <div>
-        <div class="tile-title">Tốc độ quạt</div>
-        <div id="valFan" class="tile-val">Dừng</div>
-      </div>
+      <div class="tile-header"><span class="tile-icon">🌀</span><span class="tile-indicator"></span></div>
+      <div><div class="tile-title">Tốc độ quạt</div><div id="valFan" class="tile-val">Dừng</div></div>
     </div>
 
-    <!-- Hộp 3: Chế độ -->
     <div id="boxMode" class="tile">
-      <div class="tile-header">
-        <span class="tile-icon">🎛️</span>
-        <span class="tile-indicator"></span>
-      </div>
-      <div>
-        <div class="tile-title">Chế độ chạy</div>
-        <div id="valMode" class="tile-val">---</div>
-      </div>
+      <div class="tile-header"><span class="tile-icon">🎛️</span><span class="tile-indicator"></span></div>
+      <div><div class="tile-title">Chế độ chạy</div><div id="valMode" class="tile-val">---</div></div>
     </div>
 
-    <!-- Hộp 4: Ion âm -->
     <div id="boxIon" class="tile ion-on">
-      <div class="tile-header">
-        <span class="tile-icon">✨</span>
-        <span class="tile-indicator"></span>
-      </div>
-      <div>
-        <div class="tile-title">Tạo Ion âm</div>
-        <div id="valIon" class="tile-val">Tắt</div>
-      </div>
+      <div class="tile-header"><span class="tile-icon">✨</span><span class="tile-indicator"></span></div>
+      <div><div class="tile-title">Tạo Ion âm</div><div id="valIon" class="tile-val">Tắt</div></div>
     </div>
 
-    <!-- Hộp 5: Hẹn giờ -->
     <div id="boxTimer" class="tile">
-      <div class="tile-header">
-        <span class="tile-icon">⏱️</span>
-        <span class="tile-indicator"></span>
-      </div>
-      <div>
-        <div class="tile-title">Hẹn giờ tắt</div>
-        <div id="valTimer" class="tile-val">Không</div>
-      </div>
+      <div class="tile-header"><span class="tile-icon">⏱️</span><span class="tile-indicator"></span></div>
+      <div><div class="tile-title">Hẹn giờ tắt</div><div id="valTimer" class="tile-val">Không</div></div>
     </div>
 
-    <!-- Hộp 6: Tín hiệu UART -->
     <div id="boxMeta" class="tile">
-      <div class="tile-header">
-        <span class="tile-icon">📡</span>
-        <span class="tile-indicator"></span>
-      </div>
-      <div>
-        <div class="tile-title">Nhịp gói 28B</div>
-        <div id="valMeta" class="tile-val">---</div>
-      </div>
+      <div class="tile-header"><span class="tile-icon">📡</span><span class="tile-indicator"></span></div>
+      <div><div class="tile-title">Nhịp gói 28B</div><div id="valMeta" class="tile-val">---</div></div>
     </div>
   </div>
 
-  <div id="footerTime" class="footer">Chưa nhận được dữ liệu</div>
+  <div class="wifi-bar">
+    <span>Wi-Fi: <strong id="curWifi" style="color:#e2e8f0;">---</strong></span>
+    <button class="btn-wifi" onclick="openWifiModal()">Tìm & Đổi Wi-Fi</button>
+  </div>
+</div>
+
+<!-- Cửa sổ tìm & chọn Wi-Fi ngay trong App -->
+<div id="wifiModal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-top">
+      <h3>Chọn mạng Wi-Fi</h3>
+      <button type="button" class="btn-scan" onclick="requestWifiScan()">Quét lại</button>
+    </div>
+    <div id="wifiList" class="wifi-list">
+      <div style="padding:14px; text-align:center; color:#64748b; font-size:13px;">Đang gửi lệnh quét xuống ESP32...</div>
+    </div>
+    <input type="text" id="inputSsid" placeholder="Chạm chọn Wi-Fi trên hoặc nhập tên...">
+    <input type="password" id="inputPass" placeholder="Mật khẩu Wi-Fi (bỏ trống nếu không khóa)">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeWifiModal()">Hủy</button>
+      <button class="btn-save" onclick="sendNewWifi()">Lưu & Kết nối</button>
+    </div>
+  </div>
 </div>
 
 <script>
-  const TOPIC_STATE = 'vsmart/30la5400/ngoc_hn/state';
-  const TOPIC_AVAIL = 'vsmart/30la5400/ngoc_hn/status';
+  const TOPIC_STATE    = 'vsmart/30la5400/ngoc_hn/state';
+  const TOPIC_WIFI     = 'vsmart/30la5400/ngoc_hn/wifi';
+  const TOPIC_WIFILIST = 'vsmart/30la5400/ngoc_hn/wifilist';
+  const TOPIC_AVAIL    = 'vsmart/30la5400/ngoc_hn/status';
 
   const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
 
@@ -267,7 +294,7 @@
     const txt  = document.getElementById('connText');
     txt.innerText = 'Chờ ESP32...';
     pill.classList.remove('online');
-    client.subscribe([TOPIC_STATE, TOPIC_AVAIL]);
+    client.subscribe([TOPIC_STATE, TOPIC_AVAIL, TOPIC_WIFILIST]);
   });
 
   client.on('message', (topic, message) => {
@@ -286,11 +313,15 @@
       return;
     }
 
+    if (topic === TOPIC_WIFILIST) {
+      renderWifiList(raw);
+      return;
+    }
+
     try {
       const d = JSON.parse(raw);
       const isOn = (d.power === 'ON');
 
-      // 1. Cập nhật ô lớn chỉ số bụi
       document.getElementById('dustVal').innerText = d.dust_raw;
       const aq = document.getElementById('aqBadge');
       const dustEl = document.getElementById('dustVal');
@@ -311,23 +342,13 @@
         dustEl.style.color = '#f87171';
       }
 
-      // 2. Hộp Nguồn
-      const boxPower = document.getElementById('boxPower');
-      boxPower.classList.toggle('active', isOn);
+      document.getElementById('boxPower').classList.toggle('active', isOn);
       document.getElementById('valPower').innerText = isOn ? 'Đang bật' : 'Đã tắt';
 
-      // 3. Hộp Quạt (chỉ sáng khi máy đang bật)
-      const boxFan = document.getElementById('boxFan');
-      boxFan.classList.toggle('active', isOn);
-      if (!isOn) {
-        document.getElementById('valFan').innerText = 'Dừng';
-      } else {
-        document.getElementById('valFan').innerText = (d.mode === 'NGU') ? 'Siêu êm' : d.fan;
-      }
+      document.getElementById('boxFan').classList.toggle('active', isOn);
+      document.getElementById('valFan').innerText = !isOn ? 'Dừng' : ((d.mode === 'NGU') ? 'Siêu êm' : d.fan);
 
-      // 4. Hộp Chế độ (chỉ sáng khi máy đang bật)
-      const boxMode = document.getElementById('boxMode');
-      boxMode.classList.toggle('active', isOn);
+      document.getElementById('boxMode').classList.toggle('active', isOn);
       let modeText = 'Chờ';
       if (isOn) {
         if (d.mode === 'NGU') modeText = 'Ban đêm';
@@ -337,24 +358,78 @@
       }
       document.getElementById('valMode').innerText = modeText;
 
-      // 5. Hộp Ion âm (sáng khi Ion bật)
       const ionActive = isOn && (d.ion === 'ON');
       document.getElementById('boxIon').classList.toggle('active', ionActive);
       document.getElementById('valIon').innerText = (d.ion === 'ON') ? 'Đang bật' : 'Tắt';
 
-      // 6. Hộp Hẹn giờ (sáng khi có hẹn giờ > 0)
       const timerActive = (d.timer_min > 0);
       document.getElementById('boxTimer').classList.toggle('active', timerActive);
       document.getElementById('valTimer').innerText = timerActive ? (d.timer_min + ' phút') : 'Không';
 
-      // 7. Hộp Nhịp gói tin (sáng khi nhận dữ liệu)
       document.getElementById('boxMeta').classList.add('active');
       document.getElementById('valMeta').innerText = '0x' + d.seq_hex;
+
+      if (d.wifi) document.getElementById('curWifi').innerText = d.wifi;
 
       const now = new Date();
       document.getElementById('footerTime').innerText = 'Cập nhật lúc ' + now.toLocaleTimeString('vi-VN');
     } catch (e) {}
   });
+
+  function openWifiModal() {
+    document.getElementById('wifiModal').style.display = 'flex';
+    requestWifiScan();
+  }
+
+  function closeWifiModal() {
+    document.getElementById('wifiModal').style.display = 'none';
+  }
+
+  function requestWifiScan() {
+    const list = document.getElementById('wifiList');
+    list.innerHTML = '<div style="padding:14px; text-align:center; color:#38bdf8; font-size:13px;">ESP32 đang quét Wi-Fi xung quanh...</div>';
+    client.publish(TOPIC_WIFI, 'SCAN');
+  }
+
+  function renderWifiList(jsonStr) {
+    const list = document.getElementById('wifiList');
+    try {
+      const nets = JSON.parse(jsonStr);
+      if (!nets.length) {
+        list.innerHTML = '<div style="padding:14px; text-align:center; color:#94a3b8; font-size:13px;">Không tìm thấy mạng nào. Bấm Quét lại!</div>';
+        return;
+      }
+      nets.sort((a, b) => b.rssi - a.rssi);
+      list.innerHTML = '';
+      nets.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'wifi-item';
+        const lock = n.enc ? '🔒' : '🔓';
+        div.innerHTML = '<span>' + lock + ' ' + n.ssid + '</span><span class="sig">' + n.rssi + ' dBm</span>';
+        div.onclick = () => {
+          document.querySelectorAll('.wifi-item').forEach(el => el.classList.remove('selected'));
+          div.classList.add('selected');
+          document.getElementById('inputSsid').value = n.ssid;
+          document.getElementById('inputPass').focus();
+        };
+        list.appendChild(div);
+      });
+    } catch (e) {
+      list.innerHTML = '<div style="padding:14px; text-align:center; color:#f87171; font-size:13px;">Lỗi đọc danh sách Wi-Fi</div>';
+    }
+  }
+
+  function sendNewWifi() {
+    const ssid = document.getElementById('inputSsid').value.trim();
+    const pass = document.getElementById('inputPass').value;
+    if (!ssid) {
+      alert('Vui lòng chọn hoặc nhập tên Wi-Fi!');
+      return;
+    }
+    client.publish(TOPIC_WIFI, ssid + '|||' + pass);
+    alert('Đã gửi Wi-Fi "' + ssid + '" xuống máy lọc. Chờ khoảng 10 giây để kết nối lại.');
+    closeWifiModal();
+  }
 </script>
 </body>
 </html>
