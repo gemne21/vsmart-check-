@@ -10,51 +10,17 @@
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding: 20px 16px 40px;
-      background: #0b0f19;
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+    body { margin: 0; padding: 20px 16px 40px; background: #0b0f19; color: #f8fafc; display: flex; flex-direction: column; align-items: center; }
     .container { width: 100%; max-width: 420px; }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      padding: 0 4px;
-    }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding: 0 4px; }
     .title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    .conn-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 20px;
-      background: #151c2c;
-      color: #64748b;
-      border: 1px solid #1e293b;
-      transition: all 0.3s ease;
-    }
+    .conn-pill { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 20px; background: #151c2c; color: #64748b; border: 1px solid #1e293b; transition: all 0.3s ease; }
     .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: #475569; }
     .conn-pill.online { background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
     .conn-pill.online .conn-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
 
-    .hero-box {
-      background: linear-gradient(145deg, #131b2e 0%, #0f1626 100%);
-      border: 1px solid #1e293b;
-      border-radius: 24px;
-      padding: 24px 20px;
-      margin-bottom: 14px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
+    .hero-box { background: linear-gradient(145deg, #131b2e 0%, #0f1626 100%); border: 1px solid #1e293b; border-radius: 24px; padding: 24px 20px; margin-bottom: 14px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
     .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .hero-label { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
     .aq-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 12px; background: #1e293b; color: #94a3b8; }
@@ -62,222 +28,73 @@
     .dust-sub { font-size: 12px; color: #64748b; }
 
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .tile {
-      background: #111622;
-      border: 1px solid #1a2234;
-      border-radius: 20px;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 108px;
-      opacity: 0.55;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+    .tile { background: #111622; border: 1px solid #1a2234; border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between; min-height: 108px; opacity: 0.55; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
     .tile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .tile-icon { font-size: 20px; filter: grayscale(100%); transition: 0.3s; }
     .tile-indicator { width: 8px; height: 8px; border-radius: 50%; background: #334155; transition: 0.3s; }
     .tile-title { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
     .tile-val { font-size: 17px; font-weight: 700; color: #94a3b8; }
 
-    .tile.active {
-      opacity: 1;
-      background: linear-gradient(145deg, #172542 0%, #121c33 100%);
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
+    .tile.active { opacity: 1; background: linear-gradient(145deg, #172542 0%, #121c33 100%); border-color: rgba(56, 189, 248, 0.45); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
     .tile.active .tile-icon { filter: grayscale(0%); }
     .tile.active .tile-indicator { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
     .tile.active .tile-title { color: #93c5fd; }
     .tile.active .tile-val { color: #ffffff; }
 
-    .tile.active.power-on {
-      background: linear-gradient(145deg, #0d2e28 0%, #0b221e 100%);
-      border-color: rgba(52, 211, 153, 0.45);
-      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
+    .tile.active.power-on { background: linear-gradient(145deg, #0d2e28 0%, #0b221e 100%); border-color: rgba(52, 211, 153, 0.45); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
     .tile.active.power-on .tile-indicator { background: #34d399; box-shadow: 0 0 10px #34d399; }
     .tile.active.power-on .tile-title { color: #6ee7b7; }
 
-    .tile.active.ion-on {
-      background: linear-gradient(145deg, #241b42 0%, #191330 100%);
-      border-color: rgba(167, 139, 250, 0.45);
-      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
+    .tile.active.ion-on { background: linear-gradient(145deg, #241b42 0%, #191330 100%); border-color: rgba(167, 139, 250, 0.45); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
     .tile.active.ion-on .tile-indicator { background: #a78bfa; box-shadow: 0 0 10px #a78bfa; }
     .tile.active.ion-on .tile-title { color: #c4b5fd; }
 
-    /* Nút Bật / Tắt nguồn với hiệu ứng bật nảy & vòng xoay phản hồi */
+    /* Hộp Khóa phím sáng đỏ cam cảnh báo khi bị khóa */
+    .tile.active.lock-on { background: linear-gradient(145deg, #3b151e 0%, #290e15 100%); border-color: rgba(248, 113, 113, 0.55); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+    .tile.active.lock-on .tile-indicator { background: #f87171; box-shadow: 0 0 10px #f87171; }
+    .tile.active.lock-on .tile-title { color: #fca5a5; }
+
     .btn-power-remote {
-      position: relative;
-      overflow: hidden;
-      width: 100%;
-      margin-top: 14px;
-      padding: 16px;
-      border-radius: 18px;
-      border: 1px solid #283548;
-      background: #131b2e;
-      color: #e2e8f0;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
+      position: relative; overflow: hidden; width: 100%; margin-top: 14px; padding: 16px; border-radius: 18px;
+      border: 1px solid #283548; background: #131b2e; color: #e2e8f0; font-size: 15px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .btn-power-remote.on {
-      background: linear-gradient(145deg, #0284c7 0%, #0369a1 100%);
-      border-color: rgba(56, 189, 248, 0.55);
-      color: #ffffff;
-      box-shadow: 0 6px 22px rgba(2, 132, 199, 0.35);
-    }
-    .btn-power-remote.sending {
-      background: linear-gradient(145deg, #b45309 0%, #92400e 100%);
-      border-color: rgba(251, 191, 36, 0.65);
-      color: #fef3c7;
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.4);
-    }
-    @keyframes btnBounce {
-      0%   { transform: scale(1); }
-      30%  { transform: scale(0.91); }
-      65%  { transform: scale(1.03); }
-      100% { transform: scale(1); }
-    }
-    .btn-power-remote.bouncing {
-      animation: btnBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .spinner {
-      display: none;
-      width: 16px;
-      height: 16px;
-      border: 2.5px solid rgba(254, 243, 199, 0.35);
-      border-top-color: #fef3c7;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
+    .btn-power-remote.on { background: linear-gradient(145deg, #0284c7 0%, #0369a1 100%); border-color: rgba(56, 189, 248, 0.55); color: #ffffff; box-shadow: 0 6px 22px rgba(2, 132, 199, 0.35); }
+    .btn-power-remote.unlock-mode { background: linear-gradient(145deg, #dc2626 0%, #991b1b 100%); border-color: rgba(248, 113, 113, 0.65); color: #ffffff; box-shadow: 0 6px 22px rgba(220, 38, 38, 0.4); }
+    .btn-power-remote.sending { background: linear-gradient(145deg, #b45309 0%, #92400e 100%); border-color: rgba(251, 191, 36, 0.65); color: #fef3c7; box-shadow: 0 0 24px rgba(245, 158, 11, 0.4); }
+
+    @keyframes btnBounce { 0% { transform: scale(1); } 30% { transform: scale(0.91); } 65% { transform: scale(1.03); } 100% { transform: scale(1); } }
+    .btn-power-remote.bouncing { animation: btnBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { display: none; width: 16px; height: 16px; border: 2.5px solid rgba(254, 243, 199, 0.35); border-top-color: #fef3c7; border-radius: 50%; animation: spin 0.7s linear infinite; }
     .btn-power-remote.sending .spinner { display: inline-block; }
     .btn-power-remote.sending .pwr-icon { display: none; }
 
-    .wifi-bar {
-      margin-top: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: #111622;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      font-size: 13px;
-      color: #94a3b8;
-    }
-    .btn-wifi {
-      background: #1e293b;
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .wifi-bar { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #111622; border: 1px solid #1e293b; border-radius: 16px; font-size: 13px; color: #94a3b8; }
+    .btn-wifi { background: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 99;
-    }
-    .modal {
-      width: 100%;
-      max-width: 380px;
-      background: #131b2e;
-      border: 1px solid #283548;
-      border-radius: 22px;
-      padding: 20px;
-    }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .modal { width: 100%; max-width: 380px; background: #131b2e; border: 1px solid #283548; border-radius: 22px; padding: 20px; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .modal-top h3 { margin: 0; font-size: 17px; color: #f8fafc; }
-    .btn-scan {
-      background: #1e293b;
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 6px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .wifi-list {
-      max-height: 195px;
-      overflow-y: auto;
-      margin-bottom: 14px;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      background: #0b0f19;
-    }
-    .wifi-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 14px;
-      border-bottom: 1px solid #1e293b;
-      cursor: pointer;
-      font-size: 14px;
-    }
+    .btn-scan { background: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .wifi-list { max-height: 195px; overflow-y: auto; margin-bottom: 14px; border: 1px solid #1e293b; border-radius: 12px; background: #0b0f19; }
+    .wifi-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 14px; }
     .wifi-item:last-child { border-bottom: none; }
     .wifi-item.selected { background: #172542; color: #38bdf8; font-weight: 700; }
-
     .wifi-right { display: flex; align-items: center; gap: 8px; }
-    .lock-icon { font-size: 12px; opacity: 0.75; }
-    .signal-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 2.5px;
-      height: 14px;
-    }
-    .signal-bars span {
-      width: 3.5px;
-      border-radius: 1.5px;
-      background: #283548;
-      transition: background 0.2s;
-    }
+    .signal-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
+    .signal-bars span { width: 3.5px; border-radius: 1.5px; background: #283548; }
     .signal-bars span:nth-child(1) { height: 4px; }
     .signal-bars span:nth-child(2) { height: 7px; }
     .signal-bars span:nth-child(3) { height: 10.5px; }
     .signal-bars span:nth-child(4) { height: 14px; }
     .signal-bars span.on { background: #38bdf8; }
     .signal-bars.weak span.on { background: #fbbf24; }
-
-    .modal input {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 11px;
-      border-radius: 12px;
-      border: 1px solid #283548;
-      background: #0b0f19;
-      color: #ffffff;
-      font-size: 14px;
-    }
+    .modal input { width: 100%; padding: 12px; margin-bottom: 11px; border-radius: 12px; border: 1px solid #283548; background: #0b0f19; color: #ffffff; font-size: 14px; }
     .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
-    .modal-actions button {
-      flex: 1;
-      padding: 12px;
-      border-radius: 12px;
-      border: none;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
+    .modal-actions button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
     .btn-cancel { background: #1e293b; color: #94a3b8; }
     .btn-save { background: #0284c7; color: #ffffff; }
   </style>
@@ -327,14 +144,15 @@
       <div><div class="tile-title">Hẹn giờ tắt</div><div id="valTimer" class="tile-val">Không</div></div>
     </div>
 
-    <div id="boxMeta" class="tile">
-      <div class="tile-header"><span class="tile-icon">📡</span><span class="tile-indicator"></span></div>
-      <div><div class="tile-title">Nhịp gói 28B</div><div id="valMeta" class="tile-val">---</div></div>
+    <!-- Hộp 6: Báo trạng thái Khóa phím -->
+    <div id="boxLock" class="tile lock-on">
+      <div class="tile-header"><span class="tile-icon">🔒</span><span class="tile-indicator"></span></div>
+      <div><div class="tile-title">Khóa phím</div><div id="valLock" class="tile-val">Mở</div></div>
     </div>
   </div>
 
-  <!-- Nút Bật / Tắt nguồn từ xa có hiệu ứng nhảy + trạng thái đang gửi -->
-  <button id="btnPowerRemote" class="btn-power-remote" onclick="togglePower()">
+  <!-- Nút chính tự động chuyển thành Mở khóa nếu máy đang bị khóa phím -->
+  <button id="btnPowerRemote" class="btn-power-remote" onclick="handleMainAction()">
     <span class="pwr-icon">⏻</span>
     <span class="spinner"></span>
     <span id="btnPowerLabel">BẬT / TẮT NGUỒN</span>
@@ -372,7 +190,8 @@
   const TOPIC_AVAIL    = 'vsmart/30la5400/ngoc_hn/status';
 
   let lastKnownPower = false;
-  let sendingTimer = null;
+  let lastKnownLock  = false;
+  let sendingTimer   = null;
 
   const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
 
@@ -383,6 +202,21 @@
     pill.classList.remove('online');
     client.subscribe([TOPIC_STATE, TOPIC_AVAIL, TOPIC_WIFILIST]);
   });
+
+  function syncButtonUI() {
+    const btnPwr = document.getElementById('btnPowerRemote');
+    const lblPwr = document.getElementById('btnPowerLabel');
+    if (btnPwr.classList.contains('sending')) return;
+
+    btnPwr.classList.remove('on', 'unlock-mode');
+    if (lastKnownLock) {
+      btnPwr.classList.add('unlock-mode');
+      lblPwr.innerText = 'MỞ KHÓA PHÍM (GIỮ 3.3S)';
+    } else {
+      btnPwr.classList.toggle('on', lastKnownPower);
+      lblPwr.innerText = lastKnownPower ? 'TẮT MÁY LỌC' : 'BẬT MÁY LỌC';
+    }
+  }
 
   client.on('message', (topic, message) => {
     const raw = message.toString();
@@ -407,15 +241,12 @@
 
     try {
       const d = JSON.parse(raw);
-      const isOn = (d.power === 'ON');
+      const isOn     = (d.power === 'ON');
+      const isLocked = (d.lock === 'ON');
       lastKnownPower = isOn;
+      lastKnownLock  = isLocked;
 
-      const btnPwr = document.getElementById('btnPowerRemote');
-      const lblPwr = document.getElementById('btnPowerLabel');
-      if (!btnPwr.classList.contains('sending')) {
-        btnPwr.classList.toggle('on', isOn);
-        lblPwr.innerText = isOn ? 'TẮT MÁY LỌC' : 'BẬT MÁY LỌC';
-      }
+      syncButtonUI();
 
       document.getElementById('dustVal').innerText = d.dust_raw;
       const aq = document.getElementById('aqBadge');
@@ -461,50 +292,49 @@
       document.getElementById('boxTimer').classList.toggle('active', timerActive);
       document.getElementById('valTimer').innerText = timerActive ? (d.timer_min + ' phút') : 'Không';
 
-      document.getElementById('boxMeta').classList.add('active');
-      document.getElementById('valMeta').innerText = '0x' + d.seq_hex;
+      document.getElementById('boxLock').classList.toggle('active', isLocked);
+      document.getElementById('valLock').innerText = isLocked ? 'Đang khóa' : 'Mở';
 
       if (d.wifi) document.getElementById('curWifi').innerText = d.wifi;
 
       const now = new Date();
-      document.getElementById('footerTime').innerText = 'Cập nhật lúc ' + now.toLocaleTimeString('vi-VN');
+      const ipNote = d.ip ? (' • IP: ' + d.ip) : '';
+      document.getElementById('footerTime').innerText = 'Cập nhật ' + now.toLocaleTimeString('vi-VN') + ipNote;
     } catch (e) {}
   });
 
-  function togglePower() {
+  function handleMainAction() {
     const btn = document.getElementById('btnPowerRemote');
     const lbl = document.getElementById('btnPowerLabel');
 
-    // Kích hoạt lại hiệu ứng bật nảy mỗi lần bấm
     btn.classList.remove('bouncing');
     void btn.offsetWidth;
     btn.classList.add('bouncing');
-
-    // Rung nhẹ phản hồi trên thiết bị hỗ trợ
     if (navigator.vibrate) navigator.vibrate(35);
 
-    // Chuyển nút sang màu cam kèm vòng xoay trong 1.5s để xác nhận đã bấm
     btn.classList.add('sending');
-    lbl.innerText = 'ĐANG GỬI LỆNH...';
 
-    client.publish(TOPIC_SET, 'POWER_TOGGLE');
+    if (lastKnownLock) {
+      lbl.innerText = 'ĐANG MỞ KHÓA (3.3S)...';
+      client.publish(TOPIC_SET, 'LOCK_TOGGLE');
+    } else {
+      lbl.innerText = 'ĐANG GỬI LỆNH...';
+      client.publish(TOPIC_SET, 'POWER_TOGGLE');
+    }
 
+    const waitMs = lastKnownLock ? 4000 : 1200;
     if (sendingTimer) clearTimeout(sendingTimer);
     sendingTimer = setTimeout(() => {
       btn.classList.remove('sending');
-      btn.classList.toggle('on', lastKnownPower);
-      lbl.innerText = lastKnownPower ? 'TẮT MÁY LỌC' : 'BẬT MÁY LỌC';
-    }, 1500);
+      syncButtonUI();
+    }, waitMs);
   }
 
   function openWifiModal() {
     document.getElementById('wifiModal').style.display = 'flex';
     requestWifiScan();
   }
-
-  function closeWifiModal() {
-    document.getElementById('wifiModal').style.display = 'none';
-  }
+  function closeWifiModal() { document.getElementById('wifiModal').style.display = 'none'; }
 
   function requestWifiScan() {
     const list = document.getElementById('wifiList');
@@ -517,14 +347,11 @@
     if (rssi >= -60) level = 4;
     else if (rssi >= -70) level = 3;
     else if (rssi >= -80) level = 2;
-
     const weakClass = (level <= 2) ? ' weak' : '';
     let bars = '<div class="signal-bars' + weakClass + '">';
-    for (let i = 1; i <= 4; i++) {
-      bars += '<span class="' + (i <= level ? 'on' : '') + '"></span>';
-    }
+    for (let i = 1; i <= 4; i++) bars += '<span class="' + (i <= level ? 'on' : '') + '"></span>';
     bars += '</div>';
-    const lock = enc ? '<span class="lock-icon">🔒</span>' : '';
+    const lock = enc ? '<span style="font-size:12px;opacity:0.75;">🔒</span>' : '';
     return '<div class="wifi-right">' + lock + bars + '</div>';
   }
 
@@ -550,20 +377,15 @@
         };
         list.appendChild(div);
       });
-    } catch (e) {
-      list.innerHTML = '<div style="padding:14px; text-align:center; color:#f87171; font-size:13px;">Lỗi đọc danh sách Wi-Fi</div>';
-    }
+    } catch (e) {}
   }
 
   function sendNewWifi() {
     const ssid = document.getElementById('inputSsid').value.trim();
     const pass = document.getElementById('inputPass').value;
-    if (!ssid) {
-      alert('Vui lòng chọn hoặc nhập tên Wi-Fi!');
-      return;
-    }
+    if (!ssid) return;
     client.publish(TOPIC_WIFI, ssid + '|||' + pass);
-    alert('Đã gửi Wi-Fi "' + ssid + '" xuống máy lọc. Chờ khoảng 10 giây để kết nối lại.');
+    alert('Đã gửi Wi-Fi "' + ssid + '" xuống máy lọc. Chờ 10 giây để kết nối lại.');
     closeWifiModal();
   }
 </script>
