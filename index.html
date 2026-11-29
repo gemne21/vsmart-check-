@@ -162,7 +162,7 @@
       cursor: pointer;
     }
     .wifi-list {
-      max-height: 185px;
+      max-height: 195px;
       overflow-y: auto;
       margin-bottom: 14px;
       border: 1px solid #1e293b;
@@ -173,14 +173,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border-bottom: 1px solid #1e293b;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
     }
     .wifi-item:last-child { border-bottom: none; }
     .wifi-item.selected { background: #172542; color: #38bdf8; font-weight: 700; }
-    .sig { font-size: 11px; color: #94a3b8; }
+
+    /* Cụm cột sóng 4 vạch + ổ khóa */
+    .wifi-right { display: flex; align-items: center; gap: 8px; }
+    .lock-icon { font-size: 12px; opacity: 0.75; }
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+    .signal-bars span {
+      width: 3.5px;
+      border-radius: 1.5px;
+      background: #283548;
+      transition: background 0.2s;
+    }
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 7px; }
+    .signal-bars span:nth-child(3) { height: 10.5px; }
+    .signal-bars span:nth-child(4) { height: 14px; }
+    .signal-bars span.on { background: #38bdf8; }
+    .signal-bars.weak span.on { background: #fbbf24; }
+
     .modal input {
       width: 100%;
       padding: 12px;
@@ -391,6 +413,23 @@
     client.publish(TOPIC_WIFI, 'SCAN');
   }
 
+  // Quy đổi mức sóng dBm sang 1-4 vạch cột sóng
+  function buildSignalHtml(rssi, enc) {
+    let level = 1;
+    if (rssi >= -60) level = 4;
+    else if (rssi >= -70) level = 3;
+    else if (rssi >= -80) level = 2;
+
+    const weakClass = (level <= 2) ? ' weak' : '';
+    let bars = '<div class="signal-bars' + weakClass + '">';
+    for (let i = 1; i <= 4; i++) {
+      bars += '<span class="' + (i <= level ? 'on' : '') + '"></span>';
+    }
+    bars += '</div>';
+    const lock = enc ? '<span class="lock-icon">🔒</span>' : '';
+    return '<div class="wifi-right">' + lock + bars + '</div>';
+  }
+
   function renderWifiList(jsonStr) {
     const list = document.getElementById('wifiList');
     try {
@@ -404,8 +443,7 @@
       nets.forEach(n => {
         const div = document.createElement('div');
         div.className = 'wifi-item';
-        const lock = n.enc ? '🔒' : '🔓';
-        div.innerHTML = '<span>' + lock + ' ' + n.ssid + '</span><span class="sig">' + n.rssi + ' dBm</span>';
+        div.innerHTML = '<span>' + n.ssid + '</span>' + buildSignalHtml(n.rssi, n.enc);
         div.onclick = () => {
           document.querySelectorAll('.wifi-item').forEach(el => el.classList.remove('selected'));
           div.classList.add('selected');
