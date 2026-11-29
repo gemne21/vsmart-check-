@@ -56,7 +56,6 @@
     .tile.active .tile-val { color: #ffffff; }
     .tile.active .tile-hint { color: #7dd3fc; }
 
-    /* Ô Nguồn điện luôn có độ sáng rõ để bấm ngay cả khi máy đang tắt */
     #boxPower { opacity: 0.92; border-color: #283548; }
     #boxPower .tile-icon { filter: grayscale(0%); }
     .tile.active.power-on { opacity: 1; background: linear-gradient(145deg, #0d2e28 0%, #0b221e 100%); border-color: rgba(52, 211, 153, 0.5); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
@@ -68,7 +67,6 @@
     .tile.active.ion-on .tile-indicator { background: #a78bfa; box-shadow: 0 0 10px #a78bfa; }
     .tile.active.ion-on .tile-title { color: #c4b5fd; }
 
-    /* Ô Khóa phím sáng rõ khi máy bật để bấm khóa/mở khóa */
     #boxLock.can-lock { opacity: 0.92; border-color: #283548; }
     #boxLock.can-lock .tile-icon { filter: grayscale(0%); }
     .tile.active.lock-on { opacity: 1; background: linear-gradient(145deg, #3b151e 0%, #290e15 100%); border-color: rgba(248, 113, 113, 0.65); box-shadow: 0 6px 22px rgba(239, 68, 68, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
@@ -76,7 +74,6 @@
     .tile.active.lock-on .tile-title { color: #fca5a5; }
     .tile.active.lock-on .tile-hint { color: #f87171; }
 
-    /* Trạng thái đang gửi lệnh trên ô */
     .tile.sending {
       opacity: 1 !important;
       background: linear-gradient(145deg, #451a03 0%, #2e1102 100%) !important;
@@ -85,7 +82,6 @@
     }
     .tile.sending .tile-val { color: #fde68a !important; }
 
-    /* Hiệu ứng bật nảy khi chạm đúng */
     @keyframes tileBounce {
       0%   { transform: scale(1); }
       30%  { transform: scale(0.92); }
@@ -94,7 +90,6 @@
     }
     .bouncing { animation: tileBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-    /* Hiệu ứng rung lắc cảnh báo trên ô Khóa phím */
     @keyframes lockShake {
       0%, 100% { transform: translateX(0); }
       15%  { transform: translateX(-7px) rotate(-1.5deg); }
@@ -112,6 +107,7 @@
 
     .wifi-bar { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #111622; border: 1px solid #1e293b; border-radius: 16px; font-size: 13px; color: #94a3b8; }
     .btn-wifi { background: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .hex-box { margin-top: 10px; padding: 10px 12px; background: #0d1320; border: 1px solid #1e293b; border-radius: 12px; font-family: monospace; font-size: 11px; color: #64748b; word-break: break-all; line-height: 1.45; user-select: all; }
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
     .modal { width: 100%; max-width: 380px; background: #131b2e; border: 1px solid #283548; border-radius: 22px; padding: 20px; }
@@ -158,7 +154,6 @@
   </div>
 
   <div class="grid">
-    <!-- Ô 1: Nút chạm Bật / Tắt Nguồn điện -->
     <div id="boxPower" class="tile power-on interactive" onclick="onTapPower()">
       <div class="tile-header"><span class="tile-icon">⚡</span><span class="tile-indicator"></span></div>
       <div>
@@ -200,7 +195,6 @@
       </div>
     </div>
 
-    <!-- Ô 6: Nút chạm Bật / Mở Khóa phím -->
     <div id="boxLock" class="tile lock-on interactive" onclick="onTapLock()">
       <div class="tile-header"><span id="iconLock" class="tile-icon">🔓</span><span class="tile-indicator"></span></div>
       <div>
@@ -215,6 +209,8 @@
     <span>Wi-Fi: <strong id="curWifi" style="color:#e2e8f0;">---</strong></span>
     <button class="btn-wifi" onclick="openWifiModal()">Tìm & Đổi Wi-Fi</button>
   </div>
+
+  <div id="hexDebug" class="hex-box">HEX 28B: đang chờ...</div>
 </div>
 
 <div id="wifiModal" class="modal-bg">
@@ -365,6 +361,7 @@
       document.getElementById('valTimer').innerText = timerActive ? (d.timer_min + ' phút') : 'Không';
 
       if (d.wifi) document.getElementById('curWifi').innerText = d.wifi;
+      if (d.raw_hex) document.getElementById('hexDebug').innerText = 'HEX 28B: ' + d.raw_hex;
 
       const now = new Date();
       const ipNote = d.ip ? (' • IP: ' + d.ip) : '';
@@ -386,12 +383,10 @@
     if (navigator.vibrate) navigator.vibrate(30);
   }
 
-  // Chạm ô Nguồn điện
   function onTapPower() {
     const boxPwr  = document.getElementById('boxPower');
     const boxLock = document.getElementById('boxLock');
 
-    // Nếu máy đang bị khóa phím -> Rung lắc ô Khóa phím để cảnh báo, không gửi lệnh nguồn
     if (lastKnownPower && lastKnownLock) {
       triggerShake(boxLock);
       return;
@@ -411,11 +406,9 @@
     }, 1300);
   }
 
-  // Chạm ô Khóa phím
   function onTapLock() {
     const boxLock = document.getElementById('boxLock');
 
-    // Khi máy đang tắt thì chức năng khóa không hoạt động -> Rung nhẹ báo không khả dụng
     if (!lastKnownPower) {
       triggerShake(boxLock);
       return;
